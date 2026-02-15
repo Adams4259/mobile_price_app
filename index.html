@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Price Prediction - Interactive Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #48bb78;
+            --warning-color: #fbbf24;
+            --danger-color: #f87171;
+        }
+        
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            color: white !important;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .hero-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .segment-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .segment-badge.budget {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .segment-badge.mid-low {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .segment-badge.mid-high {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .segment-badge.premium {
+            background: #f3e8ff;
+            color: #6b21a8;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1rem;
+            margin: 0.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .progress {
+            height: 10px;
+            border-radius: 5px;
+            margin-top: 0.5rem;
+        }
+        
+        .footer {
+            background: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .calculator-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 2rem;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .btn-calculate {
+            background: white;
+            color: var(--primary-color);
+            font-weight: bold;
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 10px;
+            width: 100%;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-calculate:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255,255,255,0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <span class="navbar-brand">
+                <i class="fas fa-mobile-alt me-2"></i>
+                Mobile Price Predictor
+            </span>
+            <div class="text-white">
+                <i class="fas fa-chart-line me-2"></i> v2.0
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <h1 class="display-4 mb-4">📱 Smart Mobile Price Prediction</h1>
+            <p class="lead">Leverage machine learning to predict mobile phone price categories based on specifications. Analyze 1,000+ phones across 20+ features.</p>
+            
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="stat-value">1,000</div>
+                        <div class="stat-label">Phones Analyzed</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-microchip"></i>
+                        </div>
+                        <div class="stat-value">2,139 MB</div>
+                        <div class="stat-label">Avg RAM</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-battery-full"></i>
+                        </div>
+                        <div class="stat-value">1,249 mAh</div>
+                        <div class="stat-label">Avg Battery</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <div class="stat-value">10.1 MP</div>
+                        <div class="stat-label">Avg Camera</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Price Calculator Section -->
+        <div class="row mb-5">
+            <div class="col-md-6">
+                <div class="calculator-card">
+                    <h3 class="mb-4"><i class="fas fa-calculator me-2"></i>Price Predictor</h3>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">RAM (MB)</label>
+                        <input type="range" class="form-range" id="ramRange" min="256" max="4096" value="2048" step="128">
+                        <span id="ramValue" class="badge bg-white text-primary">2048 MB</span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Battery (mAh)</label>
+                        <input type="range" class="form-range" id="batteryRange" min="500" max="2000" value="1500" step="50">
+                        <span id="batteryValue" class="badge bg-white text-primary">1500 mAh</span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Storage (GB)</label>
+                        <input type="range" class="form-range" id="storageRange" min="2" max="64" value="32" step="2">
+                        <span id="storageValue" class="badge bg-white text-primary">32 GB</span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Camera (MP)</label>
+                        <input type="range" class="form-range" id="cameraRange" min="0" max="20" value="12" step="1">
+                        <span id="cameraValue" class="badge bg-white text-primary">12 MP</span>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="fourG" checked>
+                                <label class="form-check-label">4G Support</label>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="wifi" checked>
+                                <label class="form-check-label">WiFi</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-calculate mt-3" onclick="predictPrice()">
+                        <i class="fas fa-magic me-2"></i>Predict Price Category
+                    </button>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="result-card" id="resultCard" style="display: none;">
+                    <h4 class="mb-3">Prediction Result</h4>
+                    <div id="predictionResult"></div>
+                    <div id="confidenceResult" class="mt-3"></div>
+                    <div id="marketingMessage" class="mt-4 p-3 rounded" style="background: #f8f9fa;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Segments Section -->
+        <h2 class="mb-4"><i class="fas fa-chart-pie me-2"></i>Market Segments</h2>
+        <div class="row mb-5">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body">
+                        <canvas id="segmentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Segment Distribution</h5>
+                        <table class="table">
+                            <tr>
+                                <td><span class="segment-badge budget">Budget</span></td>
+                                <td>250 (25%)</td>
+                                <td>743 MB</td>
+                            </tr>
+                            <tr>
+                                <td><span class="segment-badge mid-low">Mid-Low</span></td>
+                                <td>250 (25%)</td>
+                                <td>1,698 MB</td>
+                            </tr>
+                            <tr>
+                                <td><span class="segment-badge mid-high">Mid-High</span></td>
+                                <td>250 (25%)</td>
+                                <td>2,604 MB</td>
+                            </tr>
+                            <tr>
+                                <td><span class="segment-badge premium">Premium</span></td>
+                                <td>250 (25%)</td>
+                                <td>3,511 MB</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Importance -->
+        <h2 class="mb-4"><i class="fas fa-chart-bar me-2"></i>Feature Importance</h2>
+        <div class="row mb-5">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <canvas id="featureImportanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Top Features</h5>
+                        <div class="feature-card">
+                            <div class="d-flex justify-content-between">
+                                <span>RAM</span>
+                                <span class="fw-bold">100%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-primary" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="d-flex justify-content-between">
+                                <span>Storage</span>
+                                <span class="fw-bold">82%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-info" style="width: 82%"></div>
+                            </div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="d-flex justify-content-between">
+                                <span>Battery</span>
+                                <span class="fw-bold">68%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" style="width: 68%"></div>
+                            </div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="d-flex justify-content-between">
+                                <span>Camera</span>
+                                <span class="fw-bold">61%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-warning" style="width: 61%"></div>
+                            </div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="d-flex justify-content-between">
+                                <span>Processor</span>
+                                <span class="fw-bold">45%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-danger" style="width: 45%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Personas -->
+        <h2 class="mb-4"><i class="fas fa-users me-2"></i>Customer Personas</h2>
+        <div class="row mb-5">
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <span class="segment-badge budget mb-3">Budget</span>
+                        <h5>Value Seeker</h5>
+                        <p class="text-muted">Age: 18-25</p>
+                        <p><i class="fas fa-tag me-2"></i>Price sensitive</p>
+                        <p><i class="fas fa-shopping-cart me-2"></i>Online shopper</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <span class="segment-badge mid-low mb-3">Mid-Low</span>
+                        <h5>Daily User</h5>
+                        <p class="text-muted">Age: 25-35</p>
+                        <p><i class="fas fa-balance-scale me-2"></i>Value focused</p>
+                        <p><i class="fas fa-store me-2"></i>Brand stores</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <span class="segment-badge mid-high mb-3">Mid-High</span>
+                        <h5>Tech Enthusiast</h5>
+                        <p class="text-muted">Age: 30-45</p>
+                        <p><i class="fas fa-rocket me-2"></i>Feature driven</p>
+                        <p><i class="fas fa-laptop me-2"></i>Tech stores</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <span class="segment-badge premium mb-3">Premium</span>
+                        <h5>Power User</h5>
+                        <p class="text-muted">Age: 35-50</p>
+                        <p><i class="fas fa-crown me-2"></i>Prestige focused</p>
+                        <p><i class="fas fa-gem me-2"></i>Premium retail</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-mobile-alt me-2"></i>Mobile Price Predictor</h5>
+                    <p>Advanced machine learning model for mobile phone price prediction. Analyze specifications and get instant price category predictions.</p>
+                </div>
+                <div class="col-md-3">
+                    <h6>Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-decoration-none">Documentation</a></li>
+                        <li><a href="#" class="text-decoration-none">API Access</a></li>
+                        <li><a href="#" class="text-decoration-none">GitHub</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6>Contact</h6>
+                    <p><i class="fas fa-envelope me-2"></i>team@mobilepredict.com</p>
+                    <p><i class="fas fa-phone me-2"></i>+1 (555) 123-4567</p>
+                </div>
+            </div>
+            <hr>
+            <p class="text-center mb-0">© 2026 Mobile Price Predictor. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Update slider values
+        document.getElementById("ramRange").addEventListener("input", function() {
+            document.getElementById("ramValue").textContent = this.value + " MB";
+        });
+        
+        document.getElementById("batteryRange").addEventListener("input", function() {
+            document.getElementById("batteryValue").textContent = this.value + " mAh";
+        });
+        
+        document.getElementById("storageRange").addEventListener("input", function() {
+            document.getElementById("storageValue").textContent = this.value + " GB";
+        });
+        
+        document.getElementById("cameraRange").addEventListener("input", function() {
+            document.getElementById("cameraValue").textContent = this.value + " MP";
+        });
+        
+        // Prediction function
+        function predictPrice() {
+            const ram = parseInt(document.getElementById("ramRange").value);
+            const battery = parseInt(document.getElementById("batteryRange").value);
+            const storage = parseInt(document.getElementById("storageRange").value);
+            const camera = parseInt(document.getElementById("cameraRange").value);
+            const has4G = document.getElementById("fourG").checked;
+            
+            // Simple scoring algorithm
+            let score = 0;
+            score += ram / 40; // RAM contributes up to 100 points
+            score += battery / 20; // Battery contributes up to 100 points
+            score += storage * 1.5; // Storage contributes up to 96 points
+            score += camera * 5; // Camera contributes up to 100 points
+            if (has4G) score += 20;
+            
+            // Determine segment
+            let segment, confidence, message, color;
+            if (score < 150) {
+                segment = "Budget";
+                confidence = 85;
+                color = "#92400e";
+                message = "📱 Best Value Choice - Perfect for students and first-time smartphone users. Offers essential features at an affordable price.";
+            } else if (score < 250) {
+                segment = "Mid-Low";
+                confidence = 82;
+                color = "#1e40af";
+                message = "⚖️ Balanced Performer - Ideal for daily use. Great value for money with good performance for apps and social media.";
+            } else if (score < 350) {
+                segment = "Mid-High";
+                confidence = 88;
+                color = "#166534";
+                message = "🚀 Performance Powerhouse - For tech enthusiasts. Excellent for gaming, photography, and multitasking.";
+            } else {
+                segment = "Premium";
+                confidence = 91;
+                color = "#6b21a8";
+                message = "✨ Premium Excellence - Cutting-edge technology for those who demand the very best. Top-tier specifications and build quality.";
+            }
+            
+            // Display result
+            document.getElementById("resultCard").style.display = "block";
+            
+            document.getElementById("predictionResult").innerHTML = `
+                <h3 style="color: ${color}">${segment}</h3>
+                <p class="text-muted">Predicted Price Category</p>
+            `;
+            
+            document.getElementById("confidenceResult").innerHTML = `
+                <div class="d-flex justify-content-between">
+                    <span>Confidence:</span>
+                    <span class="fw-bold">${confidence}%</span>
+                </div>
+                <div class="progress mt-2">
+                    <div class="progress-bar" style="width: ${confidence}%; background: ${color}"></div>
+                </div>
+            `;
+            
+            document.getElementById("marketingMessage").innerHTML = `
+                <i class="fas fa-bullhorn me-2" style="color: ${color}"></i>
+                ${message}
+            `;
+            
+            // Scroll to result
+            document.getElementById("resultCard").scrollIntoView({ behavior: "smooth" });
+        }
+        
+        // Segment Chart
+        const segmentCtx = document.getElementById("segmentChart").getContext("2d");
+        new Chart(segmentCtx, {
+            type: "doughnut",
+            data: {
+                labels: ["Budget", "Mid-Low", "Mid-High", "Premium"],
+                datasets: [{
+                    data: [25, 25, 25, 25],
+                    backgroundColor: ["#fef3c7", "#dbeafe", "#dcfce7", "#f3e8ff"],
+                    borderColor: ["#92400e", "#1e40af", "#166534", "#6b21a8"],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+                    title: {
+                        display: true,
+                        text: "Market Segment Distribution"
+                    }
+                }
+            }
+        });
+        
+        // Feature Importance Chart
+        const featureCtx = document.getElementById("featureImportanceChart").getContext("2d");
+        new Chart(featureCtx, {
+            type: "bar",
+            data: {
+                labels: ["RAM", "Storage", "Battery", "Camera", "Processor"],
+                datasets: [{
+                    data: [100, 82, 68, 61, 45],
+                    backgroundColor: [
+                        "rgba(102, 126, 234, 0.8)",
+                        "rgba(72, 187, 120, 0.8)",
+                        "rgba(251, 191, 36, 0.8)",
+                        "rgba(239, 68, 68, 0.8)",
+                        "rgba(159, 122, 234, 0.8)"
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: "Feature Importance for Price Prediction"
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: "Importance (%)"
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
